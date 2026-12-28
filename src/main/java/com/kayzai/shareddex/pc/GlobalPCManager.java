@@ -13,7 +13,6 @@ import com.cobblemon.mod.common.net.messages.client.storage.pc.ClosePCPacket;
 import com.cobblemon.mod.common.net.messages.client.storage.pc.OpenPCPacket;
 import com.cobblemon.mod.common.net.messages.client.storage.pc.RenamePCBoxPacket;
 import com.cobblemon.mod.common.net.messages.client.storage.pc.SetPCBoxPacket;
-import com.cobblemon.mod.common.net.messages.client.storage.pc.wallpaper.ChangePCBoxWallpaperPacket;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.kayzai.shareddex.SharedDexMod;
 import com.kayzai.shareddex.config.SharedDexConfig;
@@ -29,6 +28,10 @@ import java.util.UUID;
 public final class GlobalPCManager {
     public static final UUID GLOBAL_PC_UUID =
             UUID.nameUUIDFromBytes("cobblemon_shareddex:global_pc".getBytes(StandardCharsets.UTF_8));
+
+    /** Cobblemon's built-in yellow PC box wallpaper (with matching yellow screen glow). */
+    public static final ResourceLocation GLOBAL_PC_WALLPAPER =
+            ResourceLocation.fromNamespaceAndPath("cobblemon", "textures/gui/pc/wallpaper/basic/wallpaper_basic_03.png");
 
     private GlobalPCManager() {
     }
@@ -86,11 +89,9 @@ public final class GlobalPCManager {
         PCStore personalPC = Cobblemon.INSTANCE.getStorage().getPC(player);
 
         if (openGlobal) {
-            // Share unlocked wallpapers from the player's personal PC into the Global PC silently
-            if (personalPC != null && !personalPC.getUnlockedWallpapers().isEmpty()) {
-                if (globalPC.getUnlockedWallpapers().addAll(personalPC.getUnlockedWallpapers())) {
-                    markDirty(server);
-                }
+            // Ensure all Global PC boxes always keep the locked yellow theme
+            if (enforceGlobalWallpaper(globalPC)) {
+                markDirty(server);
             }
 
             // Register player as an active live observer and send the full current Global PC snapshot
@@ -161,22 +162,26 @@ public final class GlobalPCManager {
         markDirty(server);
     }
 
+    public static boolean enforceGlobalWallpaper(PCStore globalPC) {
+        if (globalPC == null) {
+            return false;
+        }
+        boolean changed = false;
+        for (PCBox box : globalPC.getBoxes()) {
+            if (!GLOBAL_PC_WALLPAPER.equals(box.getWallpaper())) {
+                box.setWallpaper(GLOBAL_PC_WALLPAPER);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     public static void broadcastBoxRenameToOtherObservers(MinecraftServer server, PCStore pc, ServerPlayer exclude, int boxNumber) {
         if (!isGlobalPC(pc) || boxNumber < 0 || boxNumber >= pc.getBoxes().size()) {
             return;
         }
         PCBox box = pc.getBoxes().get(boxNumber);
         sendToOtherObservers(pc, exclude, new RenamePCBoxPacket(pc.getUuid(), boxNumber, box.getName()));
-        markDirty(server);
-    }
-
-    public static void broadcastBoxWallpaperToOtherObservers(MinecraftServer server, PCStore pc, ServerPlayer exclude, int boxNumber) {
-        if (!isGlobalPC(pc) || boxNumber < 0 || boxNumber >= pc.getBoxes().size()) {
-            return;
-        }
-        PCBox box = pc.getBoxes().get(boxNumber);
-        ResourceLocation wallpaper = box.getWallpaper();
-        sendToOtherObservers(pc, exclude, new ChangePCBoxWallpaperPacket(pc.getUuid(), boxNumber, wallpaper));
         markDirty(server);
     }
 

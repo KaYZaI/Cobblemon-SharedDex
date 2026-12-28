@@ -69,5 +69,12 @@ public class SharedDexMod implements ModInitializer {
                 event.cancel();
             }
         });
+
+        // Lock Global PC box wallpapers so they always keep their distinct yellow theme
+        CobblemonEvents.CHANGE_PC_BOX_WALLPAPER_EVENT_PRE.subscribe(Priority.HIGHEST, event -> {
+            if (GlobalPCManager.isGlobalPC(event.getBox().getPc())) {
+                event.cancel();
+            }
+        });
     }
 }

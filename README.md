@@ -9,9 +9,10 @@ Mod **Fabric 1.21.1** (Loader `0.20.1`) conçu pour **Cobblemon 1.8.4F** qui per
 - À la connexion d'un joueur, son Pokédex existant est fusionné avec le Pokédex global et il récupère automatiquement tout ce qui a été débloqué pendant son absence.
 
 ### 2. PC Global partagé en temps réel *(onglet intégré au PC)*
-- En ouvrant n'importe quel **bloc PC physique** de Cobblemon, deux onglets apparaissent au-dessus de l'écran du PC : **PC Perso** et **PC Global**.
+- En ouvrant n'importe quel **bloc PC physique** de Cobblemon, deux boutons flottants apparaissent au-dessus du PC : **PC Perso** et **PC Global**.
 - L'accès au PC Global est strictement lié au bloc PC physique utilisé (via `ProximityPCLink` de Cobblemon) — aucune commande de PC à distance.
-- Tous les joueurs qui consultent le PC Global en même temps voient les ajouts, retraits, déplacements, échanges, tris, renommages de boîtes et changements de fonds d'écran **en temps réel**.
+- Les boîtes du PC Global possèdent une **teinte jaune dédiée et verrouillée** (non modifiable) pour les distinguer immédiatement du PC personnel.
+- Tous les joueurs qui consultent le PC Global en même temps voient les ajouts, retraits, déplacements, échanges, tris et renommages de boîtes **en temps réel**.
 - **50 boîtes** par défaut (1 500 emplacements, configurable), sauvegardées dans `world/data/cobblemon_shareddex_global_pc.dat`.
 - La libération (*Release*) de Pokémon dans le PC Global est autorisée par défaut (désactivable dans la config si besoin).
 

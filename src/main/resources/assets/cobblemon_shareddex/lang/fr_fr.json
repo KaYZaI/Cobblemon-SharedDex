@@ -3,7 +3,7 @@
   "cobblemon_shareddex.ui.tab.personal": "PC Perso",
   "cobblemon_shareddex.ui.tab.personal.tooltip": "Afficher votre PC personnel",
   "cobblemon_shareddex.ui.tab.global": "PC Global",
-  "cobblemon_shareddex.ui.tab.global.tooltip": "Afficher le PC Global partagé du serveur (temps réel)",
+  "cobblemon_shareddex.ui.tab.global.tooltip": "Afficher le PC Global partagé du serveur",
   "cobblemon_shareddex.command.info": "[SharedDex] Pokédex Global : %s espèces | PC Global : %s Pokémon dans %s boîtes (%s joueur(s) connecté(s) au PC)",
   "cobblemon_shareddex.command.resync": "[SharedDex] Synchronisation globale terminée (%s espèces enregistrées dans le Pokédex partagé)."
 }

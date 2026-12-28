@@ -12,15 +12,19 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 
 public final class PCTabButton extends AbstractButton {
-    private static final int COLOR_BORDER = 0xFF1A1D22;
-    private static final int COLOR_ACTIVE_BG = 0xFF3A4049;
-    private static final int COLOR_INACTIVE_BG = 0xFF23272D;
-    private static final int COLOR_INACTIVE_HOVER_BG = 0xFF2F353E;
-    private static final int COLOR_INNER_HIGHLIGHT = 0xFF565F6B;
-    private static final int COLOR_ACCENT_PERSONAL = 0xFF52D1DC;
-    private static final int COLOR_ACCENT_GLOBAL = 0xFFF2C94C;
+    private static final int COLOR_SHADOW = 0x66000000;
+    private static final int COLOR_BORDER = 0xFF16191E;
+    private static final int COLOR_ACTIVE_BG = 0xFF3E4550;
+    private static final int COLOR_ACTIVE_BOTTOM_SHADE = 0xFF2D333C;
+    private static final int COLOR_INACTIVE_BG = 0xFF242931;
+    private static final int COLOR_INACTIVE_HOVER_BG = 0xFF313844;
+    private static final int COLOR_INACTIVE_RIM = 0xFF434C59;
+    private static final int COLOR_INACTIVE_HOVER_RIM = 0xFF6B7789;
+    private static final int COLOR_INACTIVE_BOTTOM_SHADE = 0xFF1B1F26;
+    private static final int COLOR_ACCENT_PERSONAL = 0xFF34AEB0;
+    private static final int COLOR_ACCENT_GLOBAL = 0xFFD2A840;
     private static final int COLOR_TEXT_ACTIVE = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_INACTIVE = 0xFFB0B8C4;
+    private static final int COLOR_TEXT_INACTIVE = 0xFFB8C0CC;
 
     private final boolean globalTab;
     private final boolean activeTab;
@@ -58,39 +62,43 @@ public final class PCTabButton extends AbstractButton {
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x0 = this.getX();
-        int y0 = this.activeTab ? this.getY() : this.getY() + 2;
+        int y0 = this.getY();
         int x1 = x0 + this.width;
-        int y1 = this.getY() + this.height;
+        int y1 = y0 + this.height;
 
-        int bgColor;
-        if (this.activeTab) {
-            bgColor = COLOR_ACTIVE_BG;
-        } else if (this.isHovered()) {
-            bgColor = COLOR_INACTIVE_HOVER_BG;
-        } else {
-            bgColor = COLOR_INACTIVE_BG;
-        }
+        // Soft drop shadow underneath the floating button
+        guiGraphics.fill(x0 + 2, y1, x1 - 2, y1 + 2, COLOR_SHADOW);
+        guiGraphics.fill(x0 + 1, y1, x1 - 1, y1 + 1, COLOR_SHADOW);
 
-        // Outer border (rounded-corner cutout look matching Cobblemon's PC bezel)
+        // Complete 4-sided outer frame with 1px chamfered corners
         guiGraphics.fill(x0 + 1, y0, x1 - 1, y1, COLOR_BORDER);
-        guiGraphics.fill(x0, y0 + 1, x1, y1, COLOR_BORDER);
+        guiGraphics.fill(x0, y0 + 1, x1, y1 - 1, COLOR_BORDER);
 
-        // Main tab fill
-        guiGraphics.fill(x0 + 1, y0 + 1, x1 - 1, this.activeTab ? y1 : y1 - 1, bgColor);
-
-        // Top accent bar on active tab, subtle metallic rim on inactive tab
         if (this.activeTab) {
             int accent = this.globalTab ? COLOR_ACCENT_GLOBAL : COLOR_ACCENT_PERSONAL;
-            guiGraphics.fill(x0 + 2, y0 + 1, x1 - 2, y0 + 3, accent);
+
+            // Colored inner outline all around the active floating button
+            guiGraphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, accent);
+
+            // Inner metallic body
+            guiGraphics.fill(x0 + 2, y0 + 2, x1 - 2, y1 - 2, COLOR_ACTIVE_BG);
+
+            // Subtle bottom inner bevel inside the body
+            guiGraphics.fill(x0 + 2, y1 - 3, x1 - 2, y1 - 2, COLOR_ACTIVE_BOTTOM_SHADE);
         } else {
-            int rim = this.isHovered() ? 0xFF6A7482 : COLOR_INNER_HIGHLIGHT;
-            guiGraphics.fill(x0 + 2, y0 + 1, x1 - 2, y0 + 2, rim);
+            int bg = this.isHovered() ? COLOR_INACTIVE_HOVER_BG : COLOR_INACTIVE_BG;
+            int rim = this.isHovered() ? COLOR_INACTIVE_HOVER_RIM : COLOR_INACTIVE_RIM;
+
+            // Subtle 4-sided inner bevel on inactive floating button
+            guiGraphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, rim);
+            guiGraphics.fill(x0 + 2, y0 + 2, x1 - 2, y1 - 2, bg);
+            guiGraphics.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, COLOR_INACTIVE_BOTTOM_SHADE);
         }
 
-        // Centered text
+        // Centered label
         Font font = Minecraft.getInstance().font;
         int textColor = (this.activeTab || this.isHovered()) ? COLOR_TEXT_ACTIVE : COLOR_TEXT_INACTIVE;
-        int textY = y0 + (y1 - y0 - font.lineHeight) / 2 + (this.activeTab ? 1 : 0);
+        int textY = y0 + (this.height - font.lineHeight) / 2 + 1;
         guiGraphics.drawCenteredString(font, this.getMessage(), x0 + this.width / 2, textY, textColor);
     }
 

@@ -8,7 +8,6 @@
     "PlayerInstancedDataStoreManagerMixin",
     "PokedexManagerMixin",
     "PokemonStoreAccessor",
-    "RequestChangePCBoxWallpaperHandlerMixin",
     "RequestRenamePCBoxHandlerMixin",
     "SortPCBoxHandlerMixin",
     "SpeciesDexRecordAccessor",

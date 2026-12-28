@@ -41,6 +41,7 @@ public final class GlobalPCSavedData extends SavedData {
             pc.relocateEvictedBoxPokemon(pokemon);
             return Unit.INSTANCE;
         });
+        GlobalPCManager.enforceGlobalWallpaper(pc);
         pc.initialize();
         GlobalPCSavedData data = new GlobalPCSavedData(pc);
         data.setDirty();
@@ -63,11 +64,12 @@ public final class GlobalPCSavedData extends SavedData {
             });
             resized = true;
         }
+        boolean wallpaperUpdated = GlobalPCManager.enforceGlobalWallpaper(pc);
         // Always initialize AFTER loadFromNBT & resize so every PCBox emits changes to pcChangeObservable
         pc.initialize();
 
         GlobalPCSavedData data = new GlobalPCSavedData(pc);
-        if (resized) {
+        if (resized || wallpaperUpdated) {
             data.setDirty();
         }
         return data;

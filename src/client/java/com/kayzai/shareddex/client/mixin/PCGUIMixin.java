@@ -3,23 +3,30 @@ package com.kayzai.shareddex.client.mixin;
 import com.cobblemon.mod.common.api.storage.StorePosition;
 import com.cobblemon.mod.common.api.storage.pc.PCPosition;
 import com.cobblemon.mod.common.client.gui.pc.GrabbedStorageSlot;
+import com.cobblemon.mod.common.client.gui.pc.IconButton;
 import com.cobblemon.mod.common.client.gui.pc.PCGUI;
 import com.cobblemon.mod.common.client.gui.pc.StorageWidget;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.kayzai.shareddex.client.SharedDexClientState;
 import com.kayzai.shareddex.client.gui.PCTabButton;
 import com.kayzai.shareddex.pc.GlobalPCManager;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Iterator;
+import java.util.List;
+
 @Mixin(PCGUI.class)
 public abstract class PCGUIMixin extends Screen {
-    private static final int GLOBAL_ACCENT_COLOR = 0xFFF2C94C;
+    @Shadow(remap = false)
+    @Final
+    private List<IconButton> optionButtons;
 
     protected PCGUIMixin(Component title) {
         super(title);
@@ -40,15 +47,28 @@ public abstract class PCGUIMixin extends Screen {
         boolean viewingGlobal = GlobalPCManager.isGlobalPC(pcGui.getPc().getUuid());
         SharedDexClientState.recordCurrentBox(viewingGlobal, storage.getBox());
 
+        // Lock Global PC box wallpapers by removing the wallpaper picker button from the options bar
+        if (viewingGlobal && this.optionButtons != null) {
+            Iterator<IconButton> it = this.optionButtons.iterator();
+            while (it.hasNext()) {
+                IconButton btn = it.next();
+                if ("open_wallpaper_settings".equals(btn.getTooltipKey())) {
+                    it.remove();
+                    this.removeWidget(btn);
+                }
+            }
+        }
+
         int guiLeft = (this.width - PCGUI.BASE_WIDTH) / 2;
         int guiTop = (this.height - PCGUI.BASE_HEIGHT) / 2;
-        int tabY = Math.max(2, guiTop - 13);
+        // Cleanly floating above the PC GUI with a clear gap (bottom at guiTop - 4)
+        int tabY = Math.max(4, guiTop - 22);
 
         PCTabButton personalTab = new PCTabButton(
                 guiLeft + 86,
                 tabY,
                 84,
-                17,
+                18,
                 Component.translatable("cobblemon_shareddex.ui.tab.personal"),
                 Component.translatable("cobblemon_shareddex.ui.tab.personal.tooltip"),
                 false,
@@ -60,7 +80,7 @@ public abstract class PCGUIMixin extends Screen {
                 guiLeft + 174,
                 tabY,
                 84,
-                17,
+                18,
                 Component.translatable("cobblemon_shareddex.ui.tab.global"),
                 Component.translatable("cobblemon_shareddex.ui.tab.global.tooltip"),
                 true,
@@ -70,26 +90,6 @@ public abstract class PCGUIMixin extends Screen {
 
         this.addRenderableWidget(personalTab);
         this.addRenderableWidget(globalTab);
-    }
-
-    @Inject(method = "render", at = @At("TAIL"))
-    private void shareddex$renderGlobalIndicator(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        if (!SharedDexClientState.isGlobalPcEnabled()) {
-            return;
-        }
-        PCGUI pcGui = (PCGUI) (Object) this;
-        StorageWidget storage = pcGui.getStorage();
-        if (storage == null || storage.getPastureWidget() != null) {
-            return;
-        }
-        if (!GlobalPCManager.isGlobalPC(pcGui.getPc().getUuid())) {
-            return;
-        }
-
-        int guiLeft = (this.width - PCGUI.BASE_WIDTH) / 2;
-        int guiTop = (this.height - PCGUI.BASE_HEIGHT) / 2;
-        // Subtle golden accent stripe along the top inner rim of the PC screen to clearly distinguish Global PC
-        guiGraphics.fill(guiLeft + 82, guiTop + 4, guiLeft + 262, guiTop + 6, GLOBAL_ACCENT_COLOR);
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
