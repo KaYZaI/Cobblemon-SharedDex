@@ -55,6 +55,21 @@ public final class GlobalPCManager {
     }
 
     /**
+     * Pre-syncs the Global PC to a joining player once on login (mirroring how Cobblemon syncs personal PCs),
+     * so switching between Personal PC and Global PC requires only a single instant OpenPCPacket.
+     */
+    public static void onPlayerJoin(MinecraftServer server, ServerPlayer player) {
+        if (server == null || player == null || !SharedDexConfig.get().enableGlobalPc) {
+            return;
+        }
+        PCStore globalPC = getGlobalPC(server);
+        if (enforceGlobalWallpaper(globalPC)) {
+            markDirty(server);
+        }
+        globalPC.addObserver(player);
+    }
+
+    /**
      * Switches a player between their personal PC and the shared Global PC.
      * Strictly requires an active, permitted ProximityPCLink to a physical PCBlockEntity.
      */
@@ -89,13 +104,13 @@ public final class GlobalPCManager {
         PCStore personalPC = Cobblemon.INSTANCE.getStorage().getPC(player);
 
         if (openGlobal) {
-            // Ensure all Global PC boxes always keep the locked yellow theme
-            if (enforceGlobalWallpaper(globalPC)) {
-                markDirty(server);
+            // Fallback sync only if player wasn't registered yet; normally already pre-synced on join
+            if (!globalPC.getObservingUUIDs().contains(player.getUUID())) {
+                if (enforceGlobalWallpaper(globalPC)) {
+                    markDirty(server);
+                }
+                globalPC.addObserver(player);
             }
-
-            // Register player as an active live observer and send the full current Global PC snapshot
-            globalPC.addObserver(player);
 
             ProximityPCLink newLink = new ProximityPCLink(
                     globalPC,
@@ -108,9 +123,6 @@ public final class GlobalPCManager {
             int clampedBox = clampBox(requestedBox, globalPC);
             new OpenPCPacket(globalPC, clampedBox, Boolean.TRUE).sendToPlayer(player);
         } else {
-            // Stop observing the Global PC once returning to personal PC
-            globalPC.removeObserver(player.getUUID());
-
             if (personalPC == null) {
                 PCLinkManager.INSTANCE.removeLink(player.getUUID());
                 new ClosePCPacket(null).sendToPlayer(player);
@@ -130,15 +142,6 @@ public final class GlobalPCManager {
         }
     }
 
-    public static void onLinkRemoved(UUID playerId, PCLink oldLink) {
-        if (playerId == null) {
-            return;
-        }
-        if (oldLink != null && isGlobalPC(oldLink.getPc())) {
-            oldLink.getPc().removeObserver(playerId);
-        }
-    }
-
     public static void onPlayerDisconnect(MinecraftServer server, ServerPlayer player) {
         if (player == null) {
             return;
@@ -153,13 +156,18 @@ public final class GlobalPCManager {
         }
     }
 
-    public static void broadcastBoxSortToOtherObservers(MinecraftServer server, PCStore pc, ServerPlayer exclude, int boxNumber) {
-        if (!isGlobalPC(pc) || boxNumber < 0 || boxNumber >= pc.getBoxes().size()) {
-            return;
+    public static int getActiveViewerCount(MinecraftServer server) {
+        if (server == null) {
+            return 0;
         }
-        PCBox box = pc.getBoxes().get(boxNumber);
-        sendToOtherObservers(pc, exclude, new SetPCBoxPacket(box));
-        markDirty(server);
+        int count = 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            PCLink link = PCLinkManager.INSTANCE.getLink(player.getUUID());
+            if (link != null && isGlobalPC(link.getPc())) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public static boolean enforceGlobalWallpaper(PCStore globalPC) {
@@ -174,6 +182,15 @@ public final class GlobalPCManager {
             }
         }
         return changed;
+    }
+
+    public static void broadcastBoxSortToOtherObservers(MinecraftServer server, PCStore pc, ServerPlayer exclude, int boxNumber) {
+        if (!isGlobalPC(pc) || boxNumber < 0 || boxNumber >= pc.getBoxes().size()) {
+            return;
+        }
+        PCBox box = pc.getBoxes().get(boxNumber);
+        sendToOtherObservers(pc, exclude, new SetPCBoxPacket(box));
+        markDirty(server);
     }
 
     public static void broadcastBoxRenameToOtherObservers(MinecraftServer server, PCStore pc, ServerPlayer exclude, int boxNumber) {

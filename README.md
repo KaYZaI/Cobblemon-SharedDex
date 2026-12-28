@@ -18,7 +18,7 @@ Mod **Fabric 1.21.1** (Loader `0.20.1`) conçu pour **Cobblemon 1.8.4F** qui per
 
 ## Installation
 
-1. Téléchargez ou récupérez le fichier compilé : `build/libs/cobblemon-shareddex-1.0.0.jar`
+1. Téléchargez ou récupérez le fichier compilé : `build/libs/cobblemon-shareddex-1.0.1.jar`
 2. Placez-le dans le dossier `mods/` du **serveur** **et** de chaque **client**.
 3. Prérequis :
    - Minecraft `1.21.1`
@@ -59,4 +59,4 @@ Nécessite un JDK 21+ (le bytecode généré cible Java 21) :
 ./gradlew build
 ```
 
-Le `.jar` prêt à l'emploi est généré dans `build/libs/cobblemon-shareddex-1.0.0.jar`.
+Le `.jar` prêt à l'emploi est généré dans `build/libs/cobblemon-shareddex-1.0.1.jar`.

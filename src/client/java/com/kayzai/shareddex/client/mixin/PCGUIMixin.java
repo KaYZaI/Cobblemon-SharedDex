@@ -44,6 +44,12 @@ public abstract class PCGUIMixin extends Screen {
             return;
         }
 
+        // Skip Cobblemon's 10-tick black fade-in animation when switching seamlessly between tabs
+        if (pcGui.getSilent()) {
+            storage.setScreenLoaded(true);
+            pcGui.setTicksElapsed(10);
+        }
+
         boolean viewingGlobal = GlobalPCManager.isGlobalPC(pcGui.getPc().getUuid());
         SharedDexClientState.recordCurrentBox(viewingGlobal, storage.getBox());
 

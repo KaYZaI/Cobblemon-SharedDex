@@ -4,7 +4,7 @@ import com.kayzai.shareddex.network.SwitchPCTabPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public final class SharedDexClientState {
-    private static final long SWITCH_COOLDOWN_MS = 180L;
+    private static final long SWITCH_COOLDOWN_MS = 100L;
 
     private static boolean globalPcEnabled = false;
     private static int lastPersonalBox = 0;

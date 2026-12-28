@@ -50,9 +50,10 @@ public class SharedDexMod implements ModInitializer {
             }
         });
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                SharedDexNetwork.sendConfigToPlayer(handler.getPlayer())
-        );
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            SharedDexNetwork.sendConfigToPlayer(handler.getPlayer());
+            GlobalPCManager.onPlayerJoin(server, handler.getPlayer());
+        });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 GlobalPCManager.onPlayerDisconnect(server, handler.getPlayer())

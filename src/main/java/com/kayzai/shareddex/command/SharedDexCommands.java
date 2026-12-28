@@ -29,7 +29,7 @@ public final class SharedDexCommands {
                             }
                             final int pokemonCount = count;
                             int boxCount = globalPc.getBoxes().size();
-                            int observers = globalPc.getObservingPlayers().size();
+                            int observers = GlobalPCManager.getActiveViewerCount(server);
                             ctx.getSource().sendSuccess(
                                     () -> Component.translatable(
                                             "cobblemon_shareddex.command.info",
