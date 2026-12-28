@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.kayzai.shareddex.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PCGUIMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

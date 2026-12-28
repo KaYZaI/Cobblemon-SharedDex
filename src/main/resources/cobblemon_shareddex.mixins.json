@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "com.kayzai.shareddex.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FormDexRecordAccessor",
+    "PCLinkManagerMixin",
+    "PlayerInstancedDataStoreManagerMixin",
+    "PokedexManagerMixin",
+    "PokemonStoreAccessor",
+    "RequestChangePCBoxWallpaperHandlerMixin",
+    "RequestRenamePCBoxHandlerMixin",
+    "SortPCBoxHandlerMixin",
+    "SpeciesDexRecordAccessor",
+    "SwapPCPartyPokemonHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

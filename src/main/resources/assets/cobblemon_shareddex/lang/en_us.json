@@ -1,0 +1,9 @@
+{
+  "cobblemon_shareddex.pc.global_name": "Global PC",
+  "cobblemon_shareddex.ui.tab.personal": "Personal PC",
+  "cobblemon_shareddex.ui.tab.personal.tooltip": "Switch to your personal PC",
+  "cobblemon_shareddex.ui.tab.global": "Global PC",
+  "cobblemon_shareddex.ui.tab.global.tooltip": "Switch to the server-wide shared Global PC (real-time)",
+  "cobblemon_shareddex.command.info": "[SharedDex] Global Pokedex: %s species | Global PC: %s Pokemon across %s boxes (%s active viewer(s))",
+  "cobblemon_shareddex.command.resync": "[SharedDex] Global Pokedex resync complete (%s total species synced)."
+}

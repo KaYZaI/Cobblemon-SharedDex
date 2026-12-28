@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemon_shareddex",
+  "version": "${version}",
+  "name": "Cobblemon SharedDex",
+  "description": "Synchronizes the Cobblemon Pokedex server-wide and adds a shared real-time Global PC tab alongside personal PCs.",
+  "authors": [
+    "KaYZaI"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.kayzai.shareddex.SharedDexMod"
+    ],
+    "client": [
+      "com.kayzai.shareddex.client.SharedDexClientMod"
+    ]
+  },
+  "mixins": [
+    "cobblemon_shareddex.mixins.json",
+    {
+      "config": "cobblemon_shareddex.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.8.0"
+  }
+}
